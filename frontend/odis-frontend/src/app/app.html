@@ -1,0 +1,9 @@
+<div class="app-layout" [class.has-sidebar]="isLoggedIn">
+  <!-- Fixed left sidebar (width 260px) in #1A365D -->
+  <app-sidebar *ngIf="isLoggedIn"></app-sidebar>
+
+  <!-- Main Viewport -->
+  <main class="main-content" [class.with-sidebar]="isLoggedIn">
+    <router-outlet></router-outlet>
+  </main>
+</div>

@@ -1,0 +1,32 @@
+/* App Root Layout Styles */
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  position: relative;
+  background-color: var(--bg-app);
+}
+
+.main-content {
+  flex: 1;
+  min-height: 100vh;
+  width: 100%;
+  transition: margin-left 0.2s ease-in-out, width 0.2s ease-in-out;
+}
+
+.main-content.with-sidebar {
+  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
+}
+
+@media (max-width: 768px) {
+  .main-content.with-sidebar {
+    margin-left: 0;
+    width: 100%;
+    padding-top: 60px;
+  }
+}

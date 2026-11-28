@@ -1,0 +1,148 @@
+/* ==========================================================================
+   Register Component Styles
+   ========================================================================== */
+
+:host {
+  display: block;
+}
+
+.register-wrapper {
+  padding: 2rem 2.5rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.register-wrapper.standalone {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 3rem 1.5rem;
+  background-color: #f1f5f9;
+}
+
+.register-card {
+  background-color: #ffffff;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-md);
+  padding: 2.25rem;
+  width: 100%;
+}
+
+.register-wrapper.standalone .register-card {
+  max-width: 720px;
+  box-shadow: var(--shadow-xl);
+}
+
+/* Header */
+.register-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.header-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: var(--uum-blue-subtle);
+  color: var(--uum-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.register-title {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--uum-blue);
+  margin-bottom: 0.25rem;
+}
+
+.register-subtitle {
+  font-size: 0.85rem;
+  color: var(--slate-gray);
+}
+
+/* Notice Box */
+.info-note {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Grid */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+/* Actions */
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.submit-btn {
+  min-width: 160px;
+}
+
+.alert-actions {
+  margin-top: 0.65rem;
+}
+
+.alert-btn {
+  margin-right: 0.5rem;
+}
+
+/* Footer */
+.register-footer {
+  margin-top: 1.75rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--slate-gray);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-light);
+}
+
+.login-link {
+  color: var(--uum-blue);
+  font-weight: 700;
+  text-decoration: none;
+  margin-left: 0.35rem;
+}
+
+.login-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .register-card {
+    padding: 1.5rem;
+  }
+}

@@ -1,0 +1,515 @@
+<div class="status-container" id="status-container">
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="header-left">
+      <div class="header-badge">
+        <span class="system-tag">SISTEM ODIS</span>
+        <span class="module-tag">MODUL PEMOHON</span>
+      </div>
+      <h1 class="main-title">Check Application Status</h1>
+      <p class="subtitle">
+        Semak dan pantau status kelulusan permohonan kebenaran pekerjaan luar anda secara langsung.
+      </p>
+    </div>
+    <div class="header-right">
+      <button
+        type="button"
+        class="btn-primary"
+        id="btn-new-app-header"
+        (click)="navigateToApply()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Mohon Pekerjaan Luar Baharu</span>
+      </button>
+      <button
+        type="button"
+        class="btn-refresh"
+        id="btn-refresh-status"
+        (click)="fetchStatus()"
+        [disabled]="loading"
+        title="Muat semula status">
+        <svg [class.rotating]="loading" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+        <span>{{ loading ? 'Mengemas kini...' : 'Refresh Status' }}</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state-card" id="status-loading">
+    <div class="spinner-large"></div>
+    <p class="loading-text">Sedang memuat status permohonan anda...</p>
+  </div>
+
+  <!-- Error Alert -->
+  <div *ngIf="!loading && errorMessage" class="error-banner" id="status-error">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+    <div class="error-content">
+      <p class="error-text">{{ errorMessage }}</p>
+      <button type="button" class="btn-retry" (click)="fetchStatus()">Cuba Semula</button>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- EMPTY STATE: If the applicant has NO applications        -->
+  <!-- ========================================================== -->
+  <div
+    *ngIf="!loading && !errorMessage && (!applications || applications.length === 0)"
+    class="empty-state-card fade-in"
+    id="empty-application-state">
+    <div class="empty-icon-wrapper">
+      <div class="empty-icon-circle">
+        <!-- Subtle document and clock icon -->
+        <svg class="empty-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <circle cx="12" cy="14" r="4" />
+          <polyline points="12 12 12 14 14 15" />
+        </svg>
+      </div>
+    </div>
+    <h2 class="empty-title">Tiada Permohonan Aktif Ditemui</h2>
+    <!-- Required exact phrase -->
+    <p class="empty-message" id="empty-state-message">
+      You can check application status once you applied it
+    </p>
+    <p class="empty-instruction">
+      Sila lengkapkan borang permohonan 3-langkah untuk mendapatkan kelulusan rasmi Universiti sebelum memulakan sebarang tugas luar.
+    </p>
+    <div class="empty-action">
+      <button
+        type="button"
+        class="btn-primary"
+        id="btn-fill-application-empty"
+        (click)="navigateToApply()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+        </svg>
+        <span>Mohon Pekerjaan Luar Baharu</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- APPLICATION EXISTS: Table of All Applications & Tracker   -->
+  <!-- ========================================================== -->
+  <div *ngIf="!loading && !errorMessage && applications && applications.length > 0" class="status-content fade-in" id="application-status-content">
+    
+    <!-- Table of Submitted Applications Card -->
+    <div class="card applications-table-card" id="applications-table-card">
+      <div class="card-header table-card-header">
+        <div class="header-title-group">
+          <span class="section-badge gold">REKOD PERMOHONAN</span>
+          <h3 class="card-title">Senarai Permohonan Pekerjaan Luar ({{ applications.length }})</h3>
+        </div>
+        <div class="table-actions">
+          <button
+            type="button"
+            class="btn-primary btn-new-duty"
+            id="btn-new-duty-table"
+            (click)="navigateToApply()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Mohon Pekerjaan Luar Baharu</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="applications-table" id="table-submitted-applications">
+          <thead>
+            <tr>
+              <th>Reference ID</th>
+              <th>Tajuk Projek</th>
+              <th>Tempat / Entiti Luar</th>
+              <th>Tarikh Dihantar</th>
+              <th>Status Permohonan</th>
+              <th class="text-right">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let item of applications; let idx = index"
+              [class.selected-row]="application && application.id === item.id"
+              (click)="selectApplication(item)"
+              class="app-row"
+              id="app-row-{{ item.id || idx }}">
+              <td class="cell-id">
+                <span class="font-mono font-semibold">#{{ item.id }}</span>
+              </td>
+              <td class="cell-title">
+                <div class="project-title-text">{{ item.projectTitle || '-' }}</div>
+                <div class="project-position-text" *ngIf="item.appointedPosition">{{ item.appointedPosition }}</div>
+              </td>
+              <td class="cell-org">
+                {{ item.externalWorkLocation || '-' }}
+              </td>
+              <td class="cell-date">
+                {{ formatDate(item.createdAt || item.updatedAt) }}
+              </td>
+              <td class="cell-status">
+                <span
+                  class="status-badge"
+                  [ngClass]="getStatusBadgeClass(item.status)"
+                  id="status-badge-{{ item.id || idx }}">
+                  <span class="badge-dot"></span>
+                  {{ getStatusLabel(item.status) }}
+                </span>
+              </td>
+              <td class="text-right cell-action">
+                <button
+                  type="button"
+                  class="btn-select-track"
+                  [class.active]="application && application.id === item.id"
+                  (click)="selectApplication(item); $event.stopPropagation()">
+                  {{ application && application.id === item.id ? 'Sedang Dipapar' : 'Pantau Status' }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Status Hero Card for Active/Selected Application -->
+    <div id="selected-application-detail"></div>
+    <ng-container *ngIf="application">
+      <div class="status-hero-card" [ngClass]="'hero-' + (application.status || 'DRAFT').toLowerCase()">
+      <div class="hero-header">
+        <div class="hero-meta">
+          <span class="ref-number" id="application-ref-id">
+            No. Rujukan: <strong>#ODIS-APP-{{ application.id }} ({{ formatApplicationId(application.id) }})</strong>
+          </span>
+          <span class="submission-date">
+            Tarikh: {{ formatDate(application.createdAt || application.updatedAt) }}
+          </span>
+        </div>
+        <div class="hero-badge">
+          <!-- Required Institutional Color-coded Status Badge -->
+          <span
+            class="status-badge"
+            [ngClass]="getStatusBadgeClass(application.status)"
+            id="current-status-badge">
+            <span class="badge-dot"></span>
+            {{ getStatusLabel(application.status) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-body">
+        <h2 class="hero-project-title" id="status-project-title">
+          {{ application.projectTitle || 'Permohonan Kebenaran Pekerjaan Luar' }}
+        </h2>
+        <div class="hero-location-bar">
+          <span class="location-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <strong>{{ application.externalWorkLocation || 'Lokasi Belum Dinyatakan' }}</strong>
+          </span>
+          <span class="hero-divider">•</span>
+          <span class="location-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+            </svg>
+            <span>Jawatan: <strong>{{ application.appointedPosition || 'Perunding / Pakar' }}</strong></span>
+          </span>
+        </div>
+        <p class="hero-status-desc" id="status-description-text">
+          {{ getStatusDescription(application.status) }}
+        </p>
+      </div>
+    </div>
+
+    <!-- 4-Step Progress Tracker Card -->
+    <div class="card tracker-card" id="progress-tracker-card">
+      <div class="card-header">
+        <div class="header-title-group">
+          <span class="section-badge">CARTA ALIR PROSES</span>
+          <h3 class="card-title">4-Step Approval Workflow</h3>
+        </div>
+        <span class="workflow-hint">Proses semakan berperingkat mengikut Pekeliling Perkhidmatan UUM</span>
+      </div>
+
+      <div class="card-body">
+        <div class="tracker-stepper" id="workflow-stepper">
+          <div
+            *ngFor="let step of trackerSteps; let i = index; let isLast = last"
+            class="tracker-step-item"
+            [ngClass]="'step-' + step.status"
+            id="tracker-step-{{ step.stepNumber }}">
+            
+            <!-- Step Node & Icon -->
+            <div class="step-node-container">
+              <div class="step-node">
+                <svg *ngIf="step.status === 'completed'" class="node-icon check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <div *ngIf="step.status === 'current'" class="pulse-ring"></div>
+                <span *ngIf="step.status === 'current'" class="node-number">{{ step.stepNumber }}</span>
+                <span *ngIf="step.status === 'upcoming'" class="node-number">{{ step.stepNumber }}</span>
+                <svg *ngIf="step.status === 'rejected'" class="node-icon reject-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </div>
+
+              <!-- Connecting Line (except last item) -->
+              <div *ngIf="!isLast" class="step-connector" [class.connector-active]="step.status === 'completed'"></div>
+            </div>
+
+            <!-- Step Details -->
+            <div class="step-info">
+              <span class="step-counter">Langkah {{ step.stepNumber }}</span>
+              <h4 class="step-heading">{{ step.title }}</h4>
+              <p class="step-subheading">{{ step.subtitle }}</p>
+              
+              <!-- State pill badge -->
+              <span class="step-state-badge" [ngClass]="'state-' + step.status">
+                <span *ngIf="step.status === 'completed'">Selesai</span>
+                <span *ngIf="step.status === 'current'">Dalam Tindakan</span>
+                <span *ngIf="step.status === 'upcoming'">Menunggu</span>
+                <span *ngIf="step.status === 'rejected'">Ditolak</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviewer Audit History & Remarks Card -->
+    <div class="card audit-history-card" id="reviewer-audit-history-card">
+      <div class="card-header">
+        <div class="header-title-group">
+          <span class="section-badge">JEJAK SEMAKAN</span>
+          <h3 class="card-title">Ulasan &amp; Rekod Semakan Pegawai Penyemak</h3>
+        </div>
+        <span class="workflow-hint">Catatan rasmi Dekan, Unit Integriti &amp; Pejabat Naib Canselor</span>
+      </div>
+
+      <div class="card-body">
+        <div *ngIf="loadingLogs" class="audit-loading-state">
+          <div class="spinner-small-status"></div>
+          <span>Memuatkan rekod ulasan pegawai penyemak...</span>
+        </div>
+
+        <div *ngIf="!loadingLogs && workflowLogs.length === 0" class="audit-empty-state" id="audit-logs-empty">
+          Permohonan masih menunggu keputusan semakan peringkat pertama atau tiada ulasan direkodkan setakat ini.
+        </div>
+
+        <div *ngIf="!loadingLogs && workflowLogs.length > 0" class="status-audit-list" id="status-audit-list">
+          <div
+            *ngFor="let log of workflowLogs"
+            class="status-audit-item"
+            [ngClass]="log.action === 'REJECT' ? 'audit-item-reject' : 'audit-item-approve'">
+            <div class="status-audit-header">
+              <div class="status-audit-reviewer">
+                <strong class="reviewer-name">{{ log.reviewerName }}</strong>
+                <span class="reviewer-role-pill">{{ formatReviewerRole(log.reviewerRole) }}</span>
+              </div>
+              <div class="status-audit-meta">
+                <span class="audit-decision-pill" [ngClass]="log.action === 'REJECT' ? 'pill-reject' : 'pill-approve'">
+                  {{ log.action === 'APPROVE' ? 'DISOKONG / DILULUSKAN' : 'DITOLAK' }}
+                </span>
+                <span class="audit-timestamp">{{ formatDateTime(log.decidedAt) }}</span>
+              </div>
+            </div>
+            <p class="status-audit-remarks">
+              {{ log.remarks ? log.remarks : 'Tiada ulasan tambahan.' }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Application Summary Details Table / Card -->
+    <div class="card details-card" id="application-details-card">
+      <div class="card-header">
+        <div class="header-title-group">
+          <span class="section-badge gold">BUTIRAN</span>
+          <h3 class="card-title">Ringkasan Maklumat Permohonan</h3>
+        </div>
+        <div class="header-action-links">
+          <button type="button" class="btn-link-action" id="link-view-full-form" (click)="navigateToApply()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span>{{ application.status === 'DRAFT' ? 'Edit / Complete Form' : 'View Full Form' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="details-table-grid">
+          <!-- Reference Number -->
+          <div class="details-cell">
+            <span class="cell-label">Application ID / Reference</span>
+            <span class="cell-value font-mono">#ODIS-APP-{{ application.id }}</span>
+          </div>
+
+          <!-- Date Submitted -->
+          <div class="details-cell">
+            <span class="cell-label">Date Submitted</span>
+            <span class="cell-value">{{ formatDate(application.createdAt || application.updatedAt) }}</span>
+          </div>
+
+          <!-- Project Title -->
+          <div class="details-cell full-span">
+            <span class="cell-label">Project / Duty Title (Tajuk Projek)</span>
+            <span class="cell-value font-semibold">{{ application.projectTitle || '-' }}</span>
+          </div>
+
+          <!-- Organization / Location -->
+          <div class="details-cell">
+            <span class="cell-label">Organization / Location</span>
+            <span class="cell-value">{{ application.externalWorkLocation || '-' }}</span>
+          </div>
+
+          <!-- Appointed Position -->
+          <div class="details-cell">
+            <span class="cell-label">Jawatan Dilantik</span>
+            <span class="cell-value">{{ application.appointedPosition || '-' }}</span>
+          </div>
+
+          <!-- Period -->
+          <div class="details-cell">
+            <span class="cell-label">Tempoh Masa</span>
+            <span class="cell-value">
+              {{ formatDate(application.startDate) }} hingga {{ formatDate(application.endDate) }}
+              <span class="duration-pill" *ngIf="application.duration">({{ application.duration }})</span>
+            </span>
+          </div>
+
+          <!-- Remuneration -->
+          <div class="details-cell">
+            <span class="cell-label">Jumlah Imbuhan / Elaun</span>
+            <span class="cell-value font-semibold text-emerald">
+              RM {{ (application.remunerationAmount || 0) | number:'1.2-2' }}
+            </span>
+          </div>
+
+          <!-- Absence -->
+          <div class="details-cell">
+            <span class="cell-label">Ketidakhadiran Bertugas</span>
+            <span class="cell-value">
+              {{ application.involvesAbsence ? 'Ya (' + application.absenceDays + ' hari dianggarkan)' : 'Tidak Melibatkan' }}
+            </span>
+          </div>
+
+          <!-- University Entity -->
+          <div class="details-cell">
+            <span class="cell-label">Penglibatan Entiti Universiti</span>
+            <span class="cell-value">
+              {{ application.involvesUniversityEntity ? 'Ya (Melalui Entiti Universiti / STU)' : 'Tidak' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Attached Documents Section -->
+        <div class="attachments-container" *ngIf="application.attachments && application.attachments.length > 0">
+          <h4 class="attachments-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+            </svg>
+            <span>Dokumen Lampiran Dimuat Naik ({{ application.attachments.length }})</span>
+          </h4>
+
+          <div class="attachments-chip-grid">
+            <div
+              *ngFor="let doc of application.attachments; let idx = index"
+              class="doc-chip"
+              id="status-doc-chip-{{ doc.id || idx }}">
+              <div class="doc-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+              </div>
+              <div class="doc-meta">
+                <span class="doc-name" [title]="doc.fileName">{{ doc.fileName }}</span>
+                <span class="doc-category">
+                  {{ doc.documentCategory === 'ACADEMIC_QUALIFICATION' ? 'Kelayakan Akademik' : 'Dokumen Sokongan' }}
+                </span>
+              </div>
+              <button
+                type="button"
+                class="btn-doc-view"
+                (click)="viewDocument(doc)"
+                title="Papar dokumen">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <span>Papar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Footer Actions -->
+      <div class="card-footer">
+        <div class="footer-info">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <span>Pemberitahuan emel automatik akan dihantar apabila status permohonan berubah.</span>
+        </div>
+        <div class="footer-buttons">
+          <button
+            type="button"
+            class="btn-primary"
+            id="btn-apply-new-footer"
+            (click)="navigateToApply()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Mohon Pekerjaan Luar Baharu</span>
+          </button>
+          <button
+            *ngIf="application.status === 'DRAFT'"
+            type="button"
+            class="btn-secondary"
+            id="btn-continue-draft"
+            (click)="navigateToApply()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+            <span>Continue Application</span>
+          </button>
+          <button
+            *ngIf="application.status !== 'DRAFT'"
+            type="button"
+            class="btn-secondary"
+            id="btn-view-application"
+            (click)="navigateToApply()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+            <span>View Full Application Form</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    </ng-container>
+  </div>
+</div>

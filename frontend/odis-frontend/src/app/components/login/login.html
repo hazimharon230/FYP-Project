@@ -1,0 +1,136 @@
+<div class="login-wrapper">
+  <!-- Subtle decorative background elements -->
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+
+  <div class="login-card-container">
+    <!-- Corporate Login Card -->
+    <div class="login-card">
+      <!-- Card Header with UUM Branding -->
+      <div class="card-header">
+        <div class="uum-logo-badge">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <h2 class="card-title">Universiti Utara Malaysia</h2>
+        <p class="card-subtitle">Online Declaration &amp; Integrity System (ODIS)</p>
+      </div>
+
+      <!-- Error Alert -->
+      <div *ngIf="errorMessage" class="alert alert-danger" role="alert" id="login-error-alert">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="alert-icon">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <!-- Login Form -->
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate id="login-form">
+        <!-- Email Field -->
+        <div class="form-group">
+          <label for="login-email" class="form-label">
+            Email Address <span class="required">*</span>
+          </label>
+          <div class="input-with-icon">
+            <svg class="field-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+              <polyline points="22,6 12,13 2,6" />
+            </svg>
+            <input
+              type="email"
+              id="login-email"
+              formControlName="email"
+              class="form-control with-icon"
+              placeholder="e.g. staff@odis.edu.my"
+              [class.is-invalid]="loginForm.get('email')?.invalid && (loginForm.get('email')?.touched || loginForm.get('email')?.dirty)"
+              autocomplete="email"
+            />
+          </div>
+          <div
+            *ngIf="loginForm.get('email')?.invalid && (loginForm.get('email')?.touched || loginForm.get('email')?.dirty)"
+            class="invalid-feedback"
+            id="email-error"
+          >
+            <span *ngIf="loginForm.get('email')?.errors?.['required']">Email address is required.</span>
+            <span *ngIf="loginForm.get('email')?.errors?.['email']">Please enter a valid email address.</span>
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group">
+          <label for="login-password" class="form-label">
+            Password <span class="required">*</span>
+          </label>
+          <div class="input-with-icon">
+            <svg class="field-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="login-password"
+              formControlName="password"
+              class="form-control with-icon has-toggle"
+              placeholder="Enter your secure password"
+              [class.is-invalid]="loginForm.get('password')?.invalid && (loginForm.get('password')?.touched || loginForm.get('password')?.dirty)"
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="password-toggle-btn"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            >
+              <svg *ngIf="!showPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg *ngIf="showPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
+          <div
+            *ngIf="loginForm.get('password')?.invalid && (loginForm.get('password')?.touched || loginForm.get('password')?.dirty)"
+            class="invalid-feedback"
+            id="password-error"
+          >
+            <span *ngIf="loginForm.get('password')?.errors?.['required']">Password is required.</span>
+            <span *ngIf="loginForm.get('password')?.errors?.['minlength']">Password must be at least 6 characters.</span>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button
+          type="submit"
+          class="btn btn-primary btn-block sign-in-btn"
+          id="login-submit-btn"
+          [disabled]="isLoading"
+        >
+          <span *ngIf="isLoading" class="spinner" aria-hidden="true"></span>
+          <span>{{ isLoading ? 'Authenticating...' : 'Sign In to ODIS' }}</span>
+        </button>
+      </form>
+
+      <!-- Quick Demo Credentials Helper -->
+      <div class="demo-box">
+        <span class="demo-label">Default Admin Access:</span>
+        <button type="button" class="btn btn-outline btn-sm demo-btn" (click)="fillAdminCredentials()">
+          Fill admin@odis.edu.my
+        </button>
+      </div>
+
+      <!-- Card Footer / Link to Register -->
+      <div class="card-footer">
+        <p class="footer-text">
+          Don't have an account yet?
+          <a routerLink="/register" class="register-link" id="link-to-register">Register User</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

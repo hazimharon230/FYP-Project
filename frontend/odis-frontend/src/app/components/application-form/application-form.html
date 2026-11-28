@@ -1,0 +1,1079 @@
+<div class="application-container" id="application-container">
+  <!-- Toast Notification -->
+  <div *ngIf="toast.show" class="toast-notification" [ngClass]="'toast-' + toast.type" role="alert" id="app-toast">
+    <div class="toast-content">
+      <svg *ngIf="toast.type === 'success'" class="toast-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <polyline points="22 4 12 14.01 9 11.01" />
+      </svg>
+      <svg *ngIf="toast.type === 'error'" class="toast-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="15" y1="9" x2="9" y2="15" />
+        <line x1="9" y1="9" x2="15" y2="15" />
+      </svg>
+      <svg *ngIf="toast.type === 'info'" class="toast-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="16" x2="12" y2="12" />
+        <line x1="12" y1="8" x2="12.01" y2="8" />
+      </svg>
+      <span>{{ toast.message }}</span>
+    </div>
+    <button type="button" class="toast-close" (click)="closeToast()" aria-label="Close Notification">×</button>
+  </div>
+
+  <!-- Header Banner -->
+  <header class="page-header">
+    <div class="header-text">
+      <div class="badge-title">
+        <span class="system-tag">SISTEM ODIS</span>
+        <span class="status-badge" [ngClass]="getStatusBadgeClass(applicationStatus)" id="header-status-badge">
+          {{ getStatusLabel(applicationStatus) }}
+        </span>
+      </div>
+      <h1 class="main-title">Borang Permohonan Pekerjaan Luar</h1>
+      <p class="subtitle">
+        Borang permohonan kebenaran menjalankan pekerjaan luar bagi staf akademik Universiti Utara Malaysia (UUM).
+      </p>
+    </div>
+    <div class="header-actions">
+      <button
+        *ngIf="isReadOnly"
+        type="button"
+        class="btn-primary btn-new-app-header"
+        id="btn-new-application-header"
+        (click)="startNewApplication()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Mohon Pekerjaan Luar Baharu</span>
+      </button>
+      <button
+        *ngIf="!isReadOnly"
+        type="button"
+        class="btn-secondary save-draft-top"
+        id="btn-save-draft-header"
+        (click)="saveDraft(false)"
+        [disabled]="isSavingDraft">
+        <svg *ngIf="!isSavingDraft" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+          <polyline points="17 21 17 13 7 13 7 21" />
+          <polyline points="7 3 7 8 15 8" />
+        </svg>
+        <span *ngIf="isSavingDraft" class="spinner-small"></span>
+        <span>{{ isSavingDraft ? 'Menyimpan...' : 'Simpan Draf' }}</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Submitted Read-Only Alert Banner -->
+  <div *ngIf="isReadOnly" class="read-only-banner" id="banner-readonly-alert">
+    <div class="banner-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4M12 8h.01" />
+      </svg>
+    </div>
+    <div class="banner-content">
+      <h2 class="banner-title">Permohonan Telah Dihantar (ID Rujukan: #{{ applicationId }})</h2>
+      <p class="banner-desc">
+        Permohonan anda sedang berada dalam status <strong>{{ getStatusLabel(applicationStatus) }}</strong>. Maklumat borang adalah dalam mod paparan sahaja.
+      </p>
+    </div>
+    <div class="banner-actions">
+      <button
+        type="button"
+        class="btn-primary btn-new-app-banner"
+        id="btn-new-application-banner"
+        (click)="startNewApplication()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Mohon Pekerjaan Luar Baharu</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress Stepper -->
+  <nav class="stepper-nav" aria-label="Langkah Permohonan">
+    <ol class="stepper-list">
+      <!-- Step 1 -->
+      <li
+        class="step-item"
+        [class.active]="currentStep === 1"
+        [class.completed]="currentStep > 1"
+        (click)="goToStep(1)"
+        id="step-tab-1">
+        <div class="step-indicator">
+          <span *ngIf="currentStep <= 1" class="step-number">1</span>
+          <svg *ngIf="currentStep > 1" class="step-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <div class="step-meta">
+          <span class="step-phase">Langkah 1</span>
+          <span class="step-name">Maklumat Pemohon</span>
+        </div>
+      </li>
+
+      <li class="stepper-divider" [class.filled]="currentStep > 1"></li>
+
+      <!-- Step 2 -->
+      <li
+        class="step-item"
+        [class.active]="currentStep === 2"
+        [class.completed]="currentStep > 2"
+        (click)="goToStep(2)"
+        id="step-tab-2">
+        <div class="step-indicator">
+          <span *ngIf="currentStep <= 2" class="step-number">2</span>
+          <svg *ngIf="currentStep > 2" class="step-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <div class="step-meta">
+          <span class="step-phase">Langkah 2</span>
+          <span class="step-name">Maklumat Pekerjaan Luar</span>
+        </div>
+      </li>
+
+      <li class="stepper-divider" [class.filled]="currentStep > 2"></li>
+
+      <!-- Step 3 -->
+      <li
+        class="step-item"
+        [class.active]="currentStep === 3"
+        (click)="goToStep(3)"
+        id="step-tab-3">
+        <div class="step-indicator">
+          <span class="step-number">3</span>
+        </div>
+        <div class="step-meta">
+          <span class="step-phase">Langkah 3</span>
+          <span class="step-name">Perakuan</span>
+        </div>
+      </li>
+    </ol>
+  </nav>
+
+  <!-- Main Form Content -->
+  <form [formGroup]="applicationForm" class="form-wrapper">
+    <!-- ======================================================== -->
+    <!-- SECTION A: MAKLUMAT PEMOHON                              -->
+    <!-- ======================================================== -->
+    <section *ngIf="currentStep === 1" class="form-section fade-in" id="section-a-wrapper">
+      <div class="section-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="section-badge">BAHAGIAN A</span>
+            <h2 class="card-title">Maklumat Peribadi & Perkhidmatan Pemohon</h2>
+          </div>
+          <p class="card-subtitle">
+            Sila semak maklumat perkhidmatan dan muat naik bukti kelayakan akademik anda.
+          </p>
+        </div>
+
+        <div class="card-body">
+          <div class="form-grid-2">
+            <!-- Full Name -->
+            <div class="form-group">
+              <label for="fullName" class="form-label">
+                Nama Penuh <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="fullName"
+                formControlName="fullName"
+                class="form-control"
+                [readonly]="isReadOnly"
+                placeholder="Nama Penuh mengikut Kad Pengenalan" />
+              <div *ngIf="applicationForm.get('fullName')?.touched && applicationForm.get('fullName')?.invalid" class="field-error">
+                Nama penuh diperlukan.
+              </div>
+            </div>
+
+            <!-- Staff ID -->
+            <div class="form-group">
+              <label for="staffId" class="form-label">
+                No. Staf / Staff ID <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="staffId"
+                formControlName="staffId"
+                class="form-control"
+                [readonly]="isReadOnly"
+                placeholder="Contoh: S12345" />
+              <div *ngIf="applicationForm.get('staffId')?.touched && applicationForm.get('staffId')?.invalid" class="field-error">
+                No. Staf diperlukan.
+              </div>
+            </div>
+
+            <!-- Department / School -->
+            <div class="form-group">
+              <label for="department" class="form-label">
+                Pusat Pengajian / Jabatan <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="department"
+                formControlName="department"
+                class="form-control"
+                [readonly]="isReadOnly"
+                placeholder="Contoh: Pusat Pengajian Pengkomputeran (SOC)" />
+              <div *ngIf="applicationForm.get('department')?.touched && applicationForm.get('department')?.invalid" class="field-error">
+                Pusat Pengajian diperlukan.
+              </div>
+            </div>
+
+            <!-- Position & Grade -->
+            <div class="form-group">
+              <label for="positionGrade" class="form-label">
+                Jawatan & Gred <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="positionGrade"
+                formControlName="positionGrade"
+                class="form-control"
+                [readonly]="isReadOnly"
+                placeholder="Contoh: Pensyarah Kanan (Gred DS52)" />
+              <div *ngIf="applicationForm.get('positionGrade')?.touched && applicationForm.get('positionGrade')?.invalid" class="field-error">
+                Jawatan & Gred diperlukan.
+              </div>
+            </div>
+
+            <!-- Appointment Date -->
+            <div class="form-group">
+              <label for="appointmentDate" class="form-label">
+                Tarikh Lantikan Pertama <span class="required">*</span>
+              </label>
+              <input
+                type="date"
+                id="appointmentDate"
+                formControlName="appointmentDate"
+                class="form-control"
+                [readonly]="isReadOnly" />
+              <div *ngIf="applicationForm.get('appointmentDate')?.touched && applicationForm.get('appointmentDate')?.invalid" class="field-error">
+                Tarikh lantikan diperlukan.
+              </div>
+            </div>
+
+            <!-- Service Status -->
+            <div class="form-group">
+              <label for="serviceStatus" class="form-label">
+                Taraf Perkhidmatan <span class="required">*</span>
+              </label>
+              <select
+                id="serviceStatus"
+                formControlName="serviceStatus"
+                class="form-control form-select"
+                [disabled]="isReadOnly">
+                <option value="TELAH_DISAHKAN">Telah Disahkan Dalam Jawatan</option>
+                <option value="PERCUBAAN">Dalam Tempoh Percubaan</option>
+              </select>
+            </div>
+
+            <!-- Mobile Phone -->
+            <div class="form-group full-span">
+              <label for="mobilePhone" class="form-label">
+                No. Telefon Bimbit <span class="required">*</span>
+              </label>
+              <input
+                type="tel"
+                id="mobilePhone"
+                formControlName="mobilePhone"
+                class="form-control"
+                [readonly]="isReadOnly"
+                placeholder="Contoh: +60123456789" />
+              <div *ngIf="applicationForm.get('mobilePhone')?.touched && applicationForm.get('mobilePhone')?.invalid" class="field-error">
+                No. telefon yang sah diperlukan.
+              </div>
+            </div>
+
+            <!-- Residential Address -->
+            <div class="form-group">
+              <label for="residentialAddress" class="form-label">
+                Alamat Kediaman <span class="required">*</span>
+              </label>
+              <textarea
+                id="residentialAddress"
+                formControlName="residentialAddress"
+                rows="3"
+                class="form-control"
+                [readonly]="isReadOnly"
+                placeholder="Alamat tempat tinggal semasa..."></textarea>
+              <div *ngIf="applicationForm.get('residentialAddress')?.touched && applicationForm.get('residentialAddress')?.invalid" class="field-error">
+                Alamat kediaman diperlukan.
+              </div>
+            </div>
+
+            <!-- Mailing Address -->
+            <div class="form-group">
+              <div class="label-with-action">
+                <label for="mailingAddress" class="form-label">
+                  Alamat Surat-Menyurat <span class="required">*</span>
+                </label>
+                <button
+                  *ngIf="!isReadOnly"
+                  type="button"
+                  class="btn-text-copy"
+                  (click)="copyResidentialAddress()">
+                  Sama seperti kediaman
+                </button>
+              </div>
+              <textarea
+                id="mailingAddress"
+                formControlName="mailingAddress"
+                rows="3"
+                class="form-control"
+                [readonly]="isReadOnly"
+                placeholder="Alamat surat-menyurat..."></textarea>
+              <div *ngIf="applicationForm.get('mailingAddress')?.touched && applicationForm.get('mailingAddress')?.invalid" class="field-error">
+                Alamat surat-menyurat diperlukan.
+              </div>
+            </div>
+          </div>
+
+          <!-- Academic Qualifications Upload Zone -->
+          <div class="upload-section">
+            <div class="upload-header">
+              <h3 class="upload-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                  <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                </svg>
+                Kelayakan Akademik & Sijil Ikhtisas
+              </h3>
+              <span class="upload-format-hint">Format diterima: .pdf, .docx, .png, .jpg (Maks: 25MB)</span>
+            </div>
+
+            <!-- Dropzone -->
+            <div
+              *ngIf="!isReadOnly"
+              class="dropzone-box"
+              id="academic-dropzone"
+              (dragover)="onDragOver($event)"
+              (drop)="onFileDropped($event, 'ACADEMIC_QUALIFICATION')"
+              (click)="academicFileInput.click()">
+              <input
+                #academicFileInput
+                type="file"
+                class="file-input-hidden"
+                accept=".pdf,.docx,.png,.jpg,.jpeg"
+                (change)="onFileSelected($event, 'ACADEMIC_QUALIFICATION')" />
+              
+              <div class="dropzone-content" *ngIf="!isUploadingAcademic">
+                <div class="upload-icon-circle">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <p class="dropzone-text"><strong>Klik untuk memilih fail</strong> atau seret dan lepas fail ke sini</p>
+                <p class="dropzone-sub">Sijil Ijazah, Ph.D, atau Kelayakan Badan Profesional</p>
+              </div>
+
+              <!-- Uploading Spinner -->
+              <div class="uploading-state" *ngIf="isUploadingAcademic">
+                <div class="spinner-medium"></div>
+                <p class="uploading-text">Sedang memuat naik kelayakan akademik...</p>
+              </div>
+            </div>
+
+            <!-- Uploaded Files Chips -->
+            <div class="uploaded-chips-list" *ngIf="academicAttachments.length > 0">
+              <div
+                *ngFor="let item of academicAttachments; let idx = index"
+                class="file-chip"
+                id="academic-file-chip-{{ item.id || idx }}">
+                <div class="chip-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+                    <polyline points="13 2 13 9 20 9" />
+                  </svg>
+                </div>
+                <div class="chip-info">
+                  <span class="chip-filename" [title]="item.fileName">{{ item.fileName }}</span>
+                  <span class="chip-size">{{ formatFileSize(item.fileSize) }}</span>
+                </div>
+                <div class="chip-actions">
+                  <button
+                    type="button"
+                    class="btn-chip-view"
+                    id="btn-view-academic-{{ item.id || idx }}"
+                    (click)="viewDocument(item)"
+                    title="Papar fail dalam tab baru">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>Papar</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-chip-delete"
+                    id="btn-delete-academic-{{ item.id || idx }}"
+                    (click)="deleteFile(item, idx, 'ACADEMIC_QUALIFICATION')"
+                    title="Padam fail">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                    <span>Padam</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section A Action Bar -->
+        <div class="card-footer">
+          <div class="footer-left"></div>
+          <div class="footer-right">
+            <button
+              *ngIf="!isReadOnly"
+              type="button"
+              class="btn-secondary"
+              id="btn-save-draft-a"
+              (click)="saveDraft(false)"
+              [disabled]="isSavingDraft">
+              {{ isSavingDraft ? 'Menyimpan...' : 'Simpan Draf' }}
+            </button>
+            <button
+              type="button"
+              class="btn-primary"
+              id="btn-next-step-1"
+              (click)="nextStep()">
+              <span>Seterusnya: Maklumat Pekerjaan Luar</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SECTION B: MAKLUMAT PEKERJAAN LUAR                       -->
+    <!-- ======================================================== -->
+    <section *ngIf="currentStep === 2" class="form-section fade-in" id="section-b-wrapper">
+      <div class="section-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="section-badge">BAHAGIAN B</span>
+            <h2 class="card-title">Maklumat Pekerjaan Luar yang Dipohon</h2>
+          </div>
+          <p class="card-subtitle">
+            Nyatakan butiran perkhidmatan luar, tempoh masa, lokasi, serta muat naik dokumen sokongan berkaitan.
+          </p>
+        </div>
+
+        <div class="card-body">
+          <!-- Jenis Pekerjaan Radio Group -->
+          <div class="form-group full-span">
+            <label class="form-label">
+              Jenis Pekerjaan Luar <span class="required">*</span>
+            </label>
+            <div class="radio-card-grid">
+              <label
+                *ngFor="let jt of jobTypes"
+                class="radio-card"
+                [class.selected]="applicationForm.get('jobType')?.value === jt.value">
+                <input
+                  type="radio"
+                  formControlName="jobType"
+                  [value]="jt.value"
+                  [disabled]="isReadOnly"
+                  class="radio-input-hidden" />
+                <span class="radio-indicator"></span>
+                <span class="radio-label-text">{{ jt.label }}</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Dynamic input for 'Lain-lain' -->
+          <div
+            *ngIf="applicationForm.get('jobType')?.value === 'LAIN_LAIN'"
+            class="form-group full-span highlight-field fade-in">
+            <label for="otherJobTypeDescription" class="form-label">
+              Huraian Jenis Pekerjaan Lain-lain <span class="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="otherJobTypeDescription"
+              formControlName="otherJobTypeDescription"
+              class="form-control"
+              [readonly]="isReadOnly"
+              placeholder="Sila nyatakan jenis pekerjaan secara terperinci..." />
+            <div *ngIf="applicationForm.get('otherJobTypeDescription')?.touched && applicationForm.get('otherJobTypeDescription')?.invalid" class="field-error">
+              Sila nyatakan huraian jenis pekerjaan.
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <!-- Tajuk Projek -->
+            <div class="form-group full-span">
+              <label for="projectTitle" class="form-label">
+                Tajuk Projek / Nama Tugas Luar <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="projectTitle"
+                formControlName="projectTitle"
+                class="form-control"
+                [readonly]="isReadOnly"
+                placeholder="Contoh: Perunding Analisis Data bagi Agensi Kerajaan..." />
+              <div *ngIf="applicationForm.get('projectTitle')?.touched && applicationForm.get('projectTitle')?.invalid" class="field-error">
+                Tajuk projek diperlukan.
+              </div>
+            </div>
+
+            <!-- External Work Location -->
+            <div class="form-group">
+              <label for="externalWorkLocation" class="form-label">
+                Tempat / Lokasi Pekerjaan Luar <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="externalWorkLocation"
+                formControlName="externalWorkLocation"
+                class="form-control"
+                [readonly]="isReadOnly"
+                placeholder="Nama syarikat, agensi atau premis" />
+              <div *ngIf="applicationForm.get('externalWorkLocation')?.touched && applicationForm.get('externalWorkLocation')?.invalid" class="field-error">
+                Tempat pekerjaan luar diperlukan.
+              </div>
+            </div>
+
+            <!-- Appointed Position -->
+            <div class="form-group">
+              <label for="appointedPosition" class="form-label">
+                Jawatan Dilantik <span class="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="appointedPosition"
+                formControlName="appointedPosition"
+                class="form-control"
+                [readonly]="isReadOnly"
+                placeholder="Contoh: Perunding Kanan / Penasihat Teknikal" />
+              <div *ngIf="applicationForm.get('appointedPosition')?.touched && applicationForm.get('appointedPosition')?.invalid" class="field-error">
+                Jawatan dilantik diperlukan.
+              </div>
+            </div>
+
+            <!-- Equity Shares -->
+            <div class="form-group">
+              <label for="equityShares" class="form-label">
+                Ekuiti dan Pegangan Saham (jika ada)
+              </label>
+              <input
+                type="text"
+                id="equityShares"
+                formControlName="equityShares"
+                class="form-control"
+                [readonly]="isReadOnly"
+                placeholder="Contoh: Tiada / 5% saham" />
+            </div>
+
+            <!-- Remuneration Amount -->
+            <div class="form-group">
+              <label for="remunerationAmount" class="form-label">
+                Jumlah Imbuhan / Elaun (RM) <span class="required">*</span>
+              </label>
+              <div class="input-prefix-wrapper">
+                <span class="currency-prefix">RM</span>
+                <input
+                  type="number"
+                  id="remunerationAmount"
+                  formControlName="remunerationAmount"
+                  class="form-control prefix-padding"
+                  [readonly]="isReadOnly"
+                  min="0"
+                  step="50"
+                  placeholder="0.00" />
+              </div>
+              <div *ngIf="applicationForm.get('remunerationAmount')?.touched && applicationForm.get('remunerationAmount')?.invalid" class="field-error">
+                Jumlah imbuhan tidak boleh negatif.
+              </div>
+            </div>
+
+            <!-- Start Date -->
+            <div class="form-group">
+              <label for="startDate" class="form-label">
+                Tarikh Mula <span class="required">*</span>
+              </label>
+              <input
+                type="date"
+                id="startDate"
+                formControlName="startDate"
+                class="form-control"
+                [readonly]="isReadOnly" />
+              <div *ngIf="applicationForm.get('startDate')?.touched && applicationForm.get('startDate')?.invalid" class="field-error">
+                Tarikh mula diperlukan.
+              </div>
+            </div>
+
+            <!-- End Date -->
+            <div class="form-group">
+              <label for="endDate" class="form-label">
+                Tarikh Akhir <span class="required">*</span>
+              </label>
+              <input
+                type="date"
+                id="endDate"
+                formControlName="endDate"
+                class="form-control"
+                [readonly]="isReadOnly" />
+              <div *ngIf="applicationForm.get('endDate')?.touched && applicationForm.get('endDate')?.invalid" class="field-error">
+                Tarikh akhir diperlukan.
+              </div>
+            </div>
+
+            <!-- Duration (Auto calculated) -->
+            <div class="form-group full-span">
+              <label for="duration" class="form-label">
+                Tempoh Masa
+              </label>
+              <input
+                type="text"
+                id="duration"
+                formControlName="duration"
+                class="form-control readonly-style"
+                [readonly]="isReadOnly"
+                placeholder="Auto dikira berdasarkan tarikh mula dan akhir..." />
+            </div>
+
+            <!-- Involves Absence -->
+            <div class="form-group full-span">
+              <label class="form-label">
+                Adakah pekerjaan luar ini melibatkan ketidakhadiran bertugas? <span class="required">*</span>
+              </label>
+              <div class="inline-radio-group">
+                <label class="inline-radio">
+                  <input
+                    type="radio"
+                    formControlName="involvesAbsence"
+                    [value]="true"
+                    [disabled]="isReadOnly" />
+                  <span>Ya</span>
+                </label>
+                <label class="inline-radio">
+                  <input
+                    type="radio"
+                    formControlName="involvesAbsence"
+                    [value]="false"
+                    [disabled]="isReadOnly" />
+                  <span>Tidak</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Absence Days conditional field -->
+            <div
+              *ngIf="applicationForm.get('involvesAbsence')?.value"
+              class="form-group full-span highlight-field fade-in">
+              <label for="absenceDays" class="form-label">
+                Jumlah Hari Ketidakhadiran Bertugas Dianggarkan <span class="required">*</span>
+              </label>
+              <input
+                type="number"
+                id="absenceDays"
+                formControlName="absenceDays"
+                class="form-control"
+                [readonly]="isReadOnly"
+                min="1"
+                placeholder="Bilangan hari ketidakhadiran setahun..." />
+              <div *ngIf="applicationForm.get('absenceDays')?.touched && applicationForm.get('absenceDays')?.invalid" class="field-error">
+                Sila nyatakan bilangan hari yang sah (minimum 1).
+              </div>
+            </div>
+
+            <!-- University Entity / STU Involvement -->
+            <div class="form-group full-span">
+              <label class="form-label">
+                Adakah permohonan ini melibatkan entiti Universiti (contoh: Uniutama Management Holdings / STU)? <span class="required">*</span>
+              </label>
+              <div class="inline-radio-group">
+                <label class="inline-radio">
+                  <input
+                    type="radio"
+                    formControlName="involvesUniversityEntity"
+                    [value]="true"
+                    [disabled]="isReadOnly" />
+                  <span>Ya</span>
+                </label>
+                <label class="inline-radio">
+                  <input
+                    type="radio"
+                    formControlName="involvesUniversityEntity"
+                    [value]="false"
+                    [disabled]="isReadOnly" />
+                  <span>Tidak</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Academic Relevance Statement -->
+            <div class="form-group full-span">
+              <label for="academicRelevanceStatement" class="form-label">
+                Kepentingan Hubungan Luar Dalam Meningkatkan Profesionalisme <span class="required">*</span>
+              </label>
+              <textarea
+                id="academicRelevanceStatement"
+                formControlName="academicRelevanceStatement"
+                rows="4"
+                class="form-control"
+                [readonly]="isReadOnly"
+                placeholder="Huraikan impak pekerjaan luar terhadap penyelidikan, pengajaran, perundingan, dan reputasi UUM..."></textarea>
+              <div *ngIf="applicationForm.get('academicRelevanceStatement')?.touched && applicationForm.get('academicRelevanceStatement')?.invalid" class="field-error">
+                Pernyataan kepentingan hubungan luar diperlukan.
+              </div>
+            </div>
+          </div>
+
+          <!-- Supporting Documents Upload Zone -->
+          <div class="upload-section">
+            <div class="upload-header">
+              <h3 class="upload-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="16" y1="13" x2="8" y2="13" />
+                  <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+                Dokumen Sokongan & Surat Tawaran
+              </h3>
+              <span class="upload-format-hint">Format diterima: .pdf, .docx (Maks: 25MB)</span>
+            </div>
+
+            <!-- Dropzone -->
+            <div
+              *ngIf="!isReadOnly"
+              class="dropzone-box dashed-border"
+              id="supporting-dropzone"
+              (dragover)="onDragOver($event)"
+              (drop)="onFileDropped($event, 'SUPPORTING_DOCUMENT')"
+              (click)="supportingFileInput.click()">
+              <input
+                #supportingFileInput
+                type="file"
+                class="file-input-hidden"
+                accept=".pdf,.docx"
+                (change)="onFileSelected($event, 'SUPPORTING_DOCUMENT')" />
+
+              <div class="dropzone-content" *ngIf="!isUploadingSupporting">
+                <div class="upload-icon-circle blue-tint">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <p class="dropzone-text"><strong>Klik untuk memilih fail sokongan</strong> atau seret fail ke sini</p>
+                <p class="dropzone-sub">Surat Tawaran daripada Agensi Luar, Terma Rujukan (TOR), atau Kontrak</p>
+              </div>
+
+              <!-- Uploading Spinner -->
+              <div class="uploading-state" *ngIf="isUploadingSupporting">
+                <div class="spinner-medium"></div>
+                <p class="uploading-text">Sedang memuat naik dokumen sokongan...</p>
+              </div>
+            </div>
+
+            <!-- Uploaded Supporting Chips -->
+            <div class="uploaded-chips-list" *ngIf="supportingAttachments.length > 0">
+              <div
+                *ngFor="let item of supportingAttachments; let idx = index"
+                class="file-chip"
+                id="supporting-file-chip-{{ item.id || idx }}">
+                <div class="chip-icon doc-blue">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                </div>
+                <div class="chip-info">
+                  <span class="chip-filename" [title]="item.fileName">{{ item.fileName }}</span>
+                  <span class="chip-size">{{ formatFileSize(item.fileSize) }}</span>
+                </div>
+                <div class="chip-actions">
+                  <button
+                    type="button"
+                    class="btn-chip-view"
+                    id="btn-view-supporting-{{ item.id || idx }}"
+                    (click)="viewDocument(item)"
+                    title="Papar fail dalam tab baru">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span>Papar</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-chip-delete"
+                    id="btn-delete-supporting-{{ item.id || idx }}"
+                    (click)="deleteFile(item, idx, 'SUPPORTING_DOCUMENT')"
+                    title="Padam fail">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                    <span>Padam</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section B Action Bar -->
+        <div class="card-footer">
+          <div class="footer-left">
+            <button
+              type="button"
+              class="btn-outline"
+              id="btn-prev-step-2"
+              (click)="prevStep()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              <span>Sebelumnya</span>
+            </button>
+          </div>
+          <div class="footer-right">
+            <button
+              *ngIf="!isReadOnly"
+              type="button"
+              class="btn-secondary"
+              id="btn-save-draft-b"
+              (click)="saveDraft(false)"
+              [disabled]="isSavingDraft">
+              {{ isSavingDraft ? 'Menyimpan...' : 'Simpan Draf' }}
+            </button>
+            <button
+              type="button"
+              class="btn-primary"
+              id="btn-next-step-2"
+              (click)="nextStep()">
+              <span>Seterusnya: Perakuan</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SECTION C: PERAKUAN                                      -->
+    <!-- ======================================================== -->
+    <section *ngIf="currentStep === 3" class="form-section fade-in" id="section-c-wrapper">
+      <!-- Summary Review Card -->
+      <div class="section-card summary-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="section-badge gold">RINGKASAN</span>
+            <h2 class="card-title">Semakan Ringkasan Permohonan</h2>
+          </div>
+          <p class="card-subtitle">
+            Sila semak semula maklumat utama sebelum membuat perakuan dan menghantar permohonan.
+          </p>
+        </div>
+
+        <div class="card-body">
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span class="summary-label">Nama Pemohon:</span>
+              <span class="summary-value">{{ applicationForm.get('fullName')?.value || '-' }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">No. Staf / Pusat Pengajian:</span>
+              <span class="summary-value">{{ applicationForm.get('staffId')?.value || '-' }} | {{ applicationForm.get('department')?.value || '-' }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Jawatan Luar:</span>
+              <span class="summary-value">{{ applicationForm.get('appointedPosition')?.value || '-' }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Tempat / Entiti Luar:</span>
+              <span class="summary-value">{{ applicationForm.get('externalWorkLocation')?.value || '-' }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Tempoh Pelaksanaan:</span>
+              <span class="summary-value">{{ applicationForm.get('startDate')?.value || '-' }} hingga {{ applicationForm.get('endDate')?.value || '-' }} ({{ applicationForm.get('duration')?.value || '-' }})</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Imbuhan / Elaun:</span>
+              <span class="summary-value font-semibold">RM {{ applicationForm.get('remunerationAmount')?.value || 0 | number:'1.2-2' }}</span>
+            </div>
+            <div class="summary-item full-span">
+              <span class="summary-label">Dokumen Dimuat Naik:</span>
+              <span class="summary-value">
+                {{ academicAttachments.length }} Kelayakan Akademik, {{ supportingAttachments.length }} Dokumen Sokongan
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statutory Declarations Card -->
+      <div class="section-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="section-badge">BAHAGIAN C</span>
+            <h2 class="card-title">Perakuan & Pengakuan Pemohon</h2>
+          </div>
+          <p class="card-subtitle">
+            Semua empat (4) perakuan statutori di bawah adalah mandatori untuk melayakkan permohonan diproses.
+          </p>
+        </div>
+
+        <div class="card-body">
+          <div class="declaration-list">
+            <!-- Declaration 1 -->
+            <label class="declaration-card" [class.checked]="applicationForm.get('declaredTruth')?.value">
+              <div class="declaration-checkbox-wrapper">
+                <input
+                  type="checkbox"
+                  id="declaredTruth"
+                  formControlName="declaredTruth"
+                  [disabled]="isReadOnly"
+                  class="custom-checkbox" />
+              </div>
+              <div class="declaration-text">
+                <span class="declaration-title">1. Perakuan Kebenaran Maklumat</span>
+                <p class="declaration-desc">
+                  Saya memperakui bahawa segala maklumat yang diberikan di dalam borang permohonan ini adalah <strong>benar, lengkap dan tepat</strong> pada pengetahuan saya. Sekiranya didapati maklumat tersebut palsu, permohonan ini boleh dibatalkan dan tindakan tatatertib boleh diambil.
+                </p>
+              </div>
+            </label>
+
+            <!-- Declaration 2 -->
+            <label class="declaration-card" [class.checked]="applicationForm.get('noConflictDuty')?.value">
+              <div class="declaration-checkbox-wrapper">
+                <input
+                  type="checkbox"
+                  id="noConflictDuty"
+                  formControlName="noConflictDuty"
+                  [disabled]="isReadOnly"
+                  class="custom-checkbox" />
+              </div>
+              <div class="declaration-text">
+                <span class="declaration-title">2. Bebas Percanggahan Kepentingan (No Conflict of Duty)</span>
+                <p class="declaration-desc">
+                  Saya mengesahkan bahawa pekerjaan luar yang dipohon ini <strong>tidak akan menjejaskan atau berkonflik dengan tugas-tugas hakiki</strong> saya sebagai kakitangan akademik di Universiti Utara Malaysia.
+                </p>
+              </div>
+            </label>
+
+            <!-- Declaration 3 -->
+            <label class="declaration-card" [class.checked]="applicationForm.get('validTwelveMonths')?.value">
+              <div class="declaration-checkbox-wrapper">
+                <input
+                  type="checkbox"
+                  id="validTwelveMonths"
+                  formControlName="validTwelveMonths"
+                  [disabled]="isReadOnly"
+                  class="custom-checkbox" />
+              </div>
+              <div class="declaration-text">
+                <span class="declaration-title">3. Tempoh Sah Kelulusan</span>
+                <p class="declaration-desc">
+                  Saya memahami bahawa sebarang kelulusan yang diberikan adalah sah untuk tempoh <strong>maksimum dua belas (12) bulan sahaja</strong> dan tertakluk kepada pembaharuan serta laporan prestasi sekiranya ingin dilanjutkan.
+                </p>
+              </div>
+            </label>
+
+            <!-- Declaration 4 -->
+            <label class="declaration-card" [class.checked]="applicationForm.get('universityRightToRevoke')?.value">
+              <div class="declaration-checkbox-wrapper">
+                <input
+                  type="checkbox"
+                  id="universityRightToRevoke"
+                  formControlName="universityRightToRevoke"
+                  [disabled]="isReadOnly"
+                  class="custom-checkbox" />
+              </div>
+              <div class="declaration-text">
+                <span class="declaration-title">4. Hak Penarikan Balik oleh Universiti</span>
+                <p class="declaration-desc">
+                  Saya bersetuju dan mengakui bahawa pihak Pihak Berkuasa Universiti <strong>berhak menarik balik kelulusan ini pada bila-bila masa</strong> sekiranya didapati saya melanggar terma kelulusan atau perkhidmatan universiti terjejas.
+                </p>
+              </div>
+            </label>
+          </div>
+
+          <div *ngIf="!isSectionCValid && !isReadOnly" class="validation-warning">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span>Butang <strong>Hantar Permohonan</strong> hanya akan diaktifkan setelah keempat-empat perakuan di atas ditandakan.</span>
+          </div>
+        </div>
+
+        <!-- Section C Action Bar -->
+        <div class="card-footer">
+          <div class="footer-left">
+            <button
+              type="button"
+              class="btn-outline"
+              id="btn-prev-step-3"
+              (click)="prevStep()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              <span>Sebelumnya</span>
+            </button>
+          </div>
+          <div class="footer-right">
+            <button
+              *ngIf="isReadOnly"
+              type="button"
+              class="btn-primary btn-new-app-footer"
+              id="btn-new-application-footer"
+              (click)="startNewApplication()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Mohon Pekerjaan Luar Baharu</span>
+            </button>
+            <button
+              *ngIf="!isReadOnly"
+              type="button"
+              class="btn-secondary"
+              id="btn-save-draft-c"
+              (click)="saveDraft(false)"
+              [disabled]="isSavingDraft">
+              {{ isSavingDraft ? 'Menyimpan...' : 'Simpan Draf' }}
+            </button>
+            <button
+              *ngIf="!isReadOnly"
+              type="button"
+              class="btn-submit"
+              id="btn-submit-application"
+              (click)="submitApplication()"
+              [disabled]="!isSectionCValid || isSubmitting">
+              <span *ngIf="isSubmitting" class="spinner-small white"></span>
+              <svg *ngIf="!isSubmitting" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 2L11 13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+              <span>{{ isSubmitting ? 'Menghantar...' : 'Hantar Permohonan' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </form>
+</div>

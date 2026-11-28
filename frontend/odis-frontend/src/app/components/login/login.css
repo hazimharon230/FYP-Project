@@ -1,0 +1,200 @@
+/* ==========================================================================
+   Corporate Login Card Styles
+   ========================================================================== */
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.login-wrapper {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: linear-gradient(135deg, #0f172a 0%, #1A365D 60%, #1e3a8a 100%);
+  overflow: hidden;
+}
+
+/* Subtle background glowing shapes */
+.bg-shape {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  opacity: 0.25;
+}
+
+.shape-1 {
+  width: 450px;
+  height: 450px;
+  background: #3b82f6;
+  top: -100px;
+  right: -80px;
+}
+
+.shape-2 {
+  width: 400px;
+  height: 400px;
+  background: #1A365D;
+  bottom: -80px;
+  left: -80px;
+}
+
+.login-card-container {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 440px;
+}
+
+/* Corporate Card */
+.login-card {
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 2.5rem 2.25rem;
+}
+
+/* Header */
+.card-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.uum-logo-badge {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1.25rem auto;
+  border-radius: 14px;
+  background-color: #1A365D; /* UUM Blue */
+  color: #fbbf24; /* Gold crest */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 16px rgba(26, 54, 93, 0.35);
+}
+
+.card-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--uum-blue);
+  letter-spacing: -0.01em;
+  margin-bottom: 0.35rem;
+}
+
+.card-subtitle {
+  font-size: 0.85rem;
+  color: var(--slate-gray);
+  font-weight: 500;
+}
+
+/* Input with icon styling */
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.field-icon {
+  position: absolute;
+  left: 0.85rem;
+  color: #94a3b8;
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
+
+.form-control.with-icon {
+  padding-left: 2.45rem;
+}
+
+.form-control.has-toggle {
+  padding-right: 2.5rem;
+}
+
+.input-with-icon:focus-within .field-icon {
+  color: var(--uum-blue);
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 0.75rem;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border-radius: 4px;
+}
+
+.password-toggle-btn:hover {
+  color: var(--charcoal-gray);
+}
+
+.sign-in-btn {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.95rem;
+}
+
+/* Demo box */
+.demo-box {
+  margin-top: 1.5rem;
+  padding: 0.75rem;
+  background-color: #f8fafc;
+  border: 1px dashed var(--border-light);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.demo-label {
+  font-size: 0.75rem;
+  color: var(--slate-gray);
+  font-weight: 600;
+}
+
+.demo-btn {
+  font-size: 0.75rem;
+  padding: 0.3rem 0.6rem;
+}
+
+/* Footer */
+.card-footer {
+  margin-top: 1.75rem;
+  text-align: center;
+  border-top: 1px solid var(--border-light);
+  padding-top: 1.25rem;
+}
+
+.footer-text {
+  font-size: 0.875rem;
+  color: var(--slate-gray);
+}
+
+.register-link {
+  color: var(--uum-blue);
+  font-weight: 700;
+  text-decoration: none;
+  margin-left: 0.35rem;
+  transition: color 0.15s ease;
+}
+
+.register-link:hover {
+  color: #2b4c7e;
+  text-decoration: underline;
+}
+
+/* Alert */
+.alert-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}

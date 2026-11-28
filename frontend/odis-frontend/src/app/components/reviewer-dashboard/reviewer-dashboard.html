@@ -1,0 +1,471 @@
+<div class="reviewer-container" id="reviewer-dashboard">
+  <!-- Top Portal Header -->
+  <header class="portal-header">
+    <div class="header-left">
+      <div class="header-badges">
+        <span class="system-tag">SISTEM ODIS UUM</span>
+        <span class="portal-role-badge" [ngClass]="roleBadgeClass" id="reviewer-portal-badge">
+          {{ portalTitle }}
+        </span>
+      </div>
+      <h1 class="portal-title">{{ portalTitle }}</h1>
+      <p class="portal-subtitle">
+        Pegawai Bertugas: <strong>{{ currentUser?.fullName || 'Pegawai Penilai' }}</strong>
+        <span *ngIf="currentUser?.department"> • {{ currentUser?.department }}</span>
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="btn-refresh"
+        id="btn-refresh-reviewer"
+        (click)="loadAllQueues()"
+        [disabled]="loadingPending || loadingHistory">
+        <svg [class.rotating]="loadingPending || loadingHistory" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10" />
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+        </svg>
+        <span>Muat Semula</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Notification & Error Alerts -->
+  <div *ngIf="notificationMessage" class="alert alert-success" role="alert" id="reviewer-success-alert">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+      <polyline points="22 4 12 14.01 9 11.01" />
+    </svg>
+    <span>{{ notificationMessage }}</span>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger" role="alert" id="reviewer-error-alert">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs-bar" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      id="tab-pending"
+      [class.active]="activeTab === 'pending'"
+      (click)="switchTab('pending')">
+      <span>Permohonan Menunggu Semakan</span>
+      <span class="tab-count" [class.has-items]="pendingApplications.length > 0">
+        {{ pendingApplications.length }}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      id="tab-history"
+      [class.active]="activeTab === 'history'"
+      (click)="switchTab('history')">
+      <span>Rekod Permohonan Telah Diluluskan / Disemak</span>
+      <span class="tab-count">
+        {{ historyApplications.length }}
+      </span>
+    </button>
+  </div>
+
+  <!-- TAB 1: PENDING APPLICATIONS QUEUE -->
+  <section *ngIf="activeTab === 'pending'" class="queue-card" id="pending-queue-section">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Senarai Permohonan Menunggu Tindakan</h2>
+        <p class="card-subtitle">Semak dokumen lampiran dan buat keputusan sokongan / kelulusan.</p>
+      </div>
+    </div>
+
+    <div *ngIf="loadingPending" class="loading-box" id="pending-loading">
+      <div class="spinner-navy"></div>
+      <span>Memuatkan senarai permohonan menunggu semakan...</span>
+    </div>
+
+    <div *ngIf="!loadingPending && pendingApplications.length === 0" class="empty-box" id="pending-empty">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <polyline points="22 4 12 14.01 9 11.01" />
+      </svg>
+      <h3>Tiada Permohonan Menunggu Semakan</h3>
+      <p>Semua permohonan di peringkat semakan anda telah selesai diproses.</p>
+    </div>
+
+    <div *ngIf="!loadingPending && pendingApplications.length > 0" class="table-responsive">
+      <table class="data-table" id="pending-applications-table">
+        <thead>
+          <tr>
+            <th>Reference ID</th>
+            <th>Nama Pemohon</th>
+            <th>No Staf</th>
+            <th>PTJ</th>
+            <th>Tajuk Projek</th>
+            <th>Tempat Pekerjaan Luar</th>
+            <th>Imbuhan</th>
+            <th class="text-right">Tindakan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let app of pendingApplications" [id]="'pending-row-' + app.id">
+            <td class="ref-cell">#ODIS-APP-{{ app.id }}</td>
+            <td class="name-cell">{{ getApplicantName(app) }}</td>
+            <td>{{ getStaffId(app) }}</td>
+            <td>{{ getDepartment(app) }}</td>
+            <td class="project-cell">{{ app.projectTitle || '-' }}</td>
+            <td>{{ app.externalWorkLocation || '-' }}</td>
+            <td class="amount-cell">RM {{ (app.remunerationAmount || 0) | number:'1.2-2' }}</td>
+            <td class="text-right">
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                [id]="'btn-inspect-' + app.id"
+                (click)="openInspection(app, true)">
+                Semak &amp; Buat Keputusan
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 2: REVIEWED / APPROVED HISTORY -->
+  <section *ngIf="activeTab === 'history'" class="queue-card" id="history-queue-section">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Rekod Permohonan Telah Diluluskan / Disemak</h2>
+        <p class="card-subtitle">Senarai permohonan yang telah melepasi peringkat semakan anda atau mendapat keputusan akhir.</p>
+      </div>
+    </div>
+
+    <div *ngIf="loadingHistory" class="loading-box" id="history-loading">
+      <div class="spinner-navy"></div>
+      <span>Memuatkan rekod permohonan disemak...</span>
+    </div>
+
+    <div *ngIf="!loadingHistory && historyApplications.length === 0" class="empty-box" id="history-empty">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+      </svg>
+      <h3>Tiada Rekod Sejarah Semakan</h3>
+      <p>Permohonan yang telah anda semak atau diluluskan akan dipaparkan di sini.</p>
+    </div>
+
+    <div *ngIf="!loadingHistory && historyApplications.length > 0" class="table-responsive">
+      <table class="data-table" id="history-applications-table">
+        <thead>
+          <tr>
+            <th>Reference ID</th>
+            <th>Nama Pemohon</th>
+            <th>No Staf</th>
+            <th>PTJ</th>
+            <th>Tajuk Projek</th>
+            <th>Tempat Pekerjaan Luar</th>
+            <th>Imbuhan</th>
+            <th>Status Semasa</th>
+            <th class="text-right">Tindakan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let app of historyApplications" [id]="'history-row-' + app.id">
+            <td class="ref-cell">#ODIS-APP-{{ app.id }}</td>
+            <td class="name-cell">{{ getApplicantName(app) }}</td>
+            <td>{{ getStaffId(app) }}</td>
+            <td>{{ getDepartment(app) }}</td>
+            <td class="project-cell">{{ app.projectTitle || '-' }}</td>
+            <td>{{ app.externalWorkLocation || '-' }}</td>
+            <td class="amount-cell">RM {{ (app.remunerationAmount || 0) | number:'1.2-2' }}</td>
+            <td>
+              <span class="status-pill" [ngClass]="getStatusBadgeClass(app.status)">
+                {{ getStatusLabel(app.status) }}
+              </span>
+            </td>
+            <td class="text-right">
+              <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                [id]="'btn-view-history-' + app.id"
+                (click)="openInspection(app, false)">
+                Lihat Rekod
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- INSPECTION & APPROVAL MODAL -->
+  <div *ngIf="selectedApplication" class="modal-backdrop" id="inspection-modal-backdrop" (click)="closeInspection()">
+    <div class="inspection-modal" id="inspection-modal" (click)="$event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div>
+          <div class="modal-meta-row">
+            <span class="modal-ref">#ODIS-APP-{{ selectedApplication.id }}</span>
+            <span class="status-pill" [ngClass]="getStatusBadgeClass(selectedApplication.status)">
+              {{ getStatusLabel(selectedApplication.status) }}
+            </span>
+          </div>
+          <h2 class="modal-title">{{ selectedApplication.projectTitle || 'Semakan Permohonan Pekerjaan Luar' }}</h2>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-modal" (click)="closeInspection()" aria-label="Tutup">
+          &times;
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="modal-body">
+        <!-- SECTION A -->
+        <div class="detail-section">
+          <div class="section-heading">
+            <span class="sec-tag">BAHAGIAN A</span>
+            <h3>Maklumat Peribadi &amp; Perkhidmatan Pemohon</h3>
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Nama Penuh</span>
+              <span class="info-value">{{ getApplicantName(selectedApplication) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">No. Staf</span>
+              <span class="info-value">{{ getStaffId(selectedApplication) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Pusat Pengajian / PTJ</span>
+              <span class="info-value">{{ getDepartment(selectedApplication) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Jawatan &amp; Gred</span>
+              <span class="info-value">{{ selectedApplication.positionGrade || '-' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Tarikh Lantikan Pertama</span>
+              <span class="info-value">{{ formatDate(selectedApplication.appointmentDate) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Taraf Perkhidmatan</span>
+              <span class="info-value">{{ formatServiceStatus(selectedApplication.serviceStatus) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">No. Telefon Bimbit</span>
+              <span class="info-value">{{ selectedApplication.mobilePhone || '-' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Emel Rasmi</span>
+              <span class="info-value">{{ selectedApplication.applicant?.email || '-' }}</span>
+            </div>
+            <div class="info-item full-span">
+              <span class="info-label">Alamat Kediaman</span>
+              <span class="info-value">{{ selectedApplication.residentialAddress || '-' }}</span>
+            </div>
+            <div class="info-item full-span">
+              <span class="info-label">Alamat Surat-Menyurat</span>
+              <span class="info-value">{{ selectedApplication.mailingAddress || '-' }}</span>
+            </div>
+          </div>
+
+          <!-- Academic Qualification Documents -->
+          <div class="docs-subsection">
+            <h4>Dokumen Kelayakan Akademik ({{ academicDocuments.length }})</h4>
+            <p *ngIf="academicDocuments.length === 0" class="no-docs-text">Tiada dokumen kelayakan akademik dilampirkan.</p>
+            <div class="docs-list" *ngIf="academicDocuments.length > 0">
+              <div *ngFor="let doc of academicDocuments" class="doc-item" [id]="'modal-academic-doc-' + doc.id">
+                <div class="doc-details">
+                  <span class="doc-filename">{{ doc.fileName }}</span>
+                  <span class="doc-filesize">{{ formatFileSize(doc.fileSize) }}</span>
+                </div>
+                <button type="button" class="btn-doc-papar" (click)="viewDocument(doc)">
+                  Papar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION B -->
+        <div class="detail-section">
+          <div class="section-heading">
+            <span class="sec-tag">BAHAGIAN B</span>
+            <h3>Maklumat Pekerjaan Luar yang Dipohon</h3>
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Jenis Pekerjaan Luar</span>
+              <span class="info-value">{{ formatJobType(selectedApplication.jobType, selectedApplication.otherJobTypeDescription) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Tajuk Projek / Tugas Luar</span>
+              <span class="info-value font-semibold">{{ selectedApplication.projectTitle || '-' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Tempat / Lokasi Pekerjaan Luar</span>
+              <span class="info-value">{{ selectedApplication.externalWorkLocation || '-' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Jawatan Dilantik</span>
+              <span class="info-value">{{ selectedApplication.appointedPosition || '-' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Ekuiti &amp; Pegangan Saham</span>
+              <span class="info-value">{{ selectedApplication.equityShares || 'Tiada' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Jumlah Imbuhan / Elaun</span>
+              <span class="info-value amount-highlight">RM {{ (selectedApplication.remunerationAmount || 0) | number:'1.2-2' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Tempoh Pelaksanaan</span>
+              <span class="info-value">
+                {{ formatDate(selectedApplication.startDate) }} hingga {{ formatDate(selectedApplication.endDate) }}
+                <span *ngIf="selectedApplication.duration">({{ selectedApplication.duration }})</span>
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Ketidakhadiran Bertugas</span>
+              <span class="info-value">
+                {{ selectedApplication.involvesAbsence ? 'Ya (' + (selectedApplication.absenceDays || 0) + ' hari)' : 'Tidak Melibatkan' }}
+              </span>
+            </div>
+            <div class="info-item full-span">
+              <span class="info-label">Penglibatan Entiti Universiti (UMH / STU)</span>
+              <span class="info-value">{{ selectedApplication.involvesUniversityEntity ? 'Ya' : 'Tidak' }}</span>
+            </div>
+            <div class="info-item full-span">
+              <span class="info-label">Kepentingan Hubungan Luar Dalam Meningkatkan Profesionalisme</span>
+              <span class="info-value statement-box">{{ selectedApplication.academicRelevanceStatement || '-' }}</span>
+            </div>
+          </div>
+
+          <!-- Supporting Documents -->
+          <div class="docs-subsection">
+            <h4>Dokumen Sokongan &amp; Surat Tawaran ({{ supportingDocuments.length }})</h4>
+            <p *ngIf="supportingDocuments.length === 0" class="no-docs-text">Tiada dokumen sokongan dilampirkan.</p>
+            <div class="docs-list" *ngIf="supportingDocuments.length > 0">
+              <div *ngFor="let doc of supportingDocuments" class="doc-item" [id]="'modal-supporting-doc-' + doc.id">
+                <div class="doc-details">
+                  <span class="doc-filename">{{ doc.fileName }}</span>
+                  <span class="doc-filesize">{{ formatFileSize(doc.fileSize) }}</span>
+                </div>
+                <button type="button" class="btn-doc-papar" (click)="viewDocument(doc)">
+                  Papar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION C -->
+        <div class="detail-section">
+          <div class="section-heading">
+            <span class="sec-tag">BAHAGIAN C</span>
+            <h3>Perakuan Statutori Pemohon</h3>
+          </div>
+          <ul class="declarations-checklist">
+            <li [class.confirmed]="selectedApplication.declaredTruth">
+              <span class="check-mark">{{ selectedApplication.declaredTruth ? '✓' : '✗' }}</span>
+              <span>Perakuan Kebenaran Maklumat (Benar, lengkap dan tepat)</span>
+            </li>
+            <li [class.confirmed]="selectedApplication.noConflictDuty">
+              <span class="check-mark">{{ selectedApplication.noConflictDuty ? '✓' : '✗' }}</span>
+              <span>Bebas Percanggahan Kepentingan dengan tugas hakiki Universiti</span>
+            </li>
+            <li [class.confirmed]="selectedApplication.validTwelveMonths">
+              <span class="check-mark">{{ selectedApplication.validTwelveMonths ? '✓' : '✗' }}</span>
+              <span>Makluman Tempoh Sah Kelulusan maksimum 12 bulan</span>
+            </li>
+            <li [class.confirmed]="selectedApplication.universityRightToRevoke">
+              <span class="check-mark">{{ selectedApplication.universityRightToRevoke ? '✓' : '✗' }}</span>
+              <span>Persetujuan Hak Penarikan Balik Kelulusan oleh Pihak Berkuasa Universiti</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- PREVIOUS REVIEWER LOGS -->
+        <div class="detail-section" id="modal-workflow-logs">
+          <div class="section-heading">
+            <span class="sec-tag gold">JEJAK AUDIT</span>
+            <h3>Sejarah Semakan &amp; Ulasan Pegawai Terdahulu</h3>
+          </div>
+
+          <div *ngIf="loadingLogs" class="logs-loading">
+            <div class="spinner-small-navy"></div>
+            <span>Memuatkan rekod semakan terdahulu...</span>
+          </div>
+
+          <div *ngIf="!loadingLogs && workflowLogs.length === 0" class="no-logs-box">
+            Belum ada ulasan atau keputusan pegawai penilai terdahulu bagi permohonan ini.
+          </div>
+
+          <div *ngIf="!loadingLogs && workflowLogs.length > 0" class="audit-timeline">
+            <div *ngFor="let log of workflowLogs" class="audit-item" [ngClass]="log.action === 'REJECT' ? 'audit-reject' : 'audit-approve'">
+              <div class="audit-header">
+                <div class="audit-reviewer">
+                  <strong>{{ log.reviewerName }}</strong>
+                  <span class="audit-role">{{ formatReviewerRole(log.reviewerRole) }}</span>
+                </div>
+                <div class="audit-meta">
+                  <span class="audit-action-badge" [ngClass]="log.action === 'REJECT' ? 'action-reject' : 'action-approve'">
+                    {{ log.action === 'APPROVE' ? 'DISOKONG / DILULUSKAN' : 'DITOLAK' }}
+                  </span>
+                  <span class="audit-date">{{ formatDateTime(log.decidedAt) }}</span>
+                </div>
+              </div>
+              <p class="audit-remarks">
+                {{ log.remarks ? log.remarks : 'Tiada catatan tambahan.' }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- DECISION BOX (Pending Tab Only) -->
+        <div *ngIf="canDecide" class="decision-box" id="reviewer-decision-box">
+          <h3 class="decision-title">Keputusan Pegawai Penyemak</h3>
+          <div class="form-group">
+            <label for="reviewer-remarks" class="form-label">Ulasan / Catatan Pegawai Penyemak</label>
+            <textarea
+              id="reviewer-remarks"
+              [(ngModel)]="decisionRemarks"
+              rows="3"
+              class="form-control"
+              placeholder="Masukkan ulasan, syarat kelulusan, atau sebab penolakan permohonan ini..."></textarea>
+          </div>
+
+          <div *ngIf="decisionError" class="alert alert-danger" id="decision-error-alert">
+            <span>{{ decisionError }}</span>
+          </div>
+
+          <div class="decision-actions">
+            <button
+              type="button"
+              class="btn btn-danger"
+              id="btn-reject-application"
+              (click)="submitDecision('REJECT')"
+              [disabled]="isSubmittingDecision">
+              {{ isSubmittingDecision ? 'Memproses...' : 'Tolak Permohonan (Reject)' }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-approve"
+              id="btn-approve-application"
+              (click)="submitDecision('APPROVE')"
+              [disabled]="isSubmittingDecision">
+              {{ isSubmittingDecision ? 'Memproses...' : 'Luluskan Permohonan (Approve)' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
