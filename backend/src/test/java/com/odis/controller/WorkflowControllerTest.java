@@ -7,6 +7,7 @@ import com.odis.entity.UserEntity;
 import com.odis.enums.RoleEnum;
 import com.odis.repository.UserRepository;
 import com.odis.security.CustomUserDetails;
+import com.odis.service.AiSummarizationService;
 import com.odis.service.WorkflowService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,7 @@ import org.springframework.security.core.Authentication;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -33,6 +35,9 @@ class WorkflowControllerTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private AiSummarizationService aiSummarizationService;
 
     @InjectMocks
     private WorkflowController workflowController;
@@ -107,8 +112,7 @@ class WorkflowControllerTest {
     void testMakeDecision() {
         WorkflowDecisionRequest request = new WorkflowDecisionRequest(
                 3L, "APPROVE", "Disokong", "SCHOOL_DEAN",
-                "Prof. Ts. Dr. Osman Ghazali", "dean@uum.edu.my"
-        );
+                "Prof. Ts. Dr. Osman Ghazali", "dean@uum.edu.my");
         sampleApp.setStatus("PENDING_INTEGRITY_UNIT");
         when(workflowService.processDecision(request, deanUser)).thenReturn(sampleApp);
 
@@ -118,5 +122,16 @@ class WorkflowControllerTest {
         assertNotNull(response.getBody());
         assertEquals("PENDING_INTEGRITY_UNIT", response.getBody().getStatus());
         verify(workflowService).processDecision(request, deanUser);
+        verify(aiSummarizationService).summarizeApplicationDocuments(3L);
+    }
+
+    @Test
+    void testTriggerSummarization() {
+        ResponseEntity<Map<String, Object>> response = workflowController.triggerSummarization(3L);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(3L, response.getBody().get("applicationId"));
+        verify(aiSummarizationService).summarizeApplicationDocuments(3L);
     }
 }

@@ -40,6 +40,13 @@ export class ReviewerDashboardComponent implements OnInit, OnDestroy {
   isSubmittingDecision = false;
   decisionError = '';
 
+  // AI Summary State
+  isTriggeringSummary = false;
+  summaryError = '';
+  private summaryPollTimer: any = null;
+  private summaryPollAttempts = 0;
+  private readonly maxSummaryPollAttempts = 12;
+
   private querySub?: Subscription;
 
   constructor(
@@ -49,7 +56,7 @@ export class ReviewerDashboardComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private cdr: ChangeDetectorRef
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.querySub = this.route.queryParamMap.subscribe((params) => {
@@ -61,6 +68,7 @@ export class ReviewerDashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.clearSummaryPolling();
     this.querySub?.unsubscribe();
   }
 
@@ -108,6 +116,16 @@ export class ReviewerDashboardComponent implements OnInit, OnDestroy {
     return (this.selectedApplication?.attachments || []).filter(
       (doc) => doc.documentCategory === 'SUPPORTING_DOCUMENT'
     );
+  }
+
+  get summaryDocuments(): DocumentAttachment[] {
+    return this.supportingDocuments.length > 0
+      ? this.supportingDocuments
+      : (this.selectedApplication?.attachments || []);
+  }
+
+  isSummaryUnavailable(doc: DocumentAttachment): boolean {
+    return doc.aiSummary === 'Summary temporarily unavailable';
   }
 
   loadAllQueues(): void {
@@ -163,16 +181,23 @@ export class ReviewerDashboardComponent implements OnInit, OnDestroy {
   }
 
   openInspection(app: Application, fromPendingTab: boolean): void {
+    this.clearSummaryPolling();
     this.selectedApplication = app;
     this.canDecide = fromPendingTab;
     this.decisionRemarks = '';
     this.decisionError = '';
+    this.summaryError = '';
+    this.isTriggeringSummary = false;
     this.workflowLogs = [];
 
     if (!app?.id) {
       this.loadingLogs = false;
       this.cdr.detectChanges();
       return;
+    }
+
+    if (this.summaryDocuments.some((doc) => doc.aiSummary === 'GENERATING')) {
+      this.startSummaryPolling(app.id);
     }
 
     this.loadingLogs = true;
@@ -193,11 +218,113 @@ export class ReviewerDashboardComponent implements OnInit, OnDestroy {
 
   closeInspection(): void {
     if (this.isSubmittingDecision) return;
+    this.clearSummaryPolling();
     this.selectedApplication = null;
     this.workflowLogs = [];
     this.decisionRemarks = '';
     this.decisionError = '';
+    this.summaryError = '';
+    this.isTriggeringSummary = false;
     this.cdr.detectChanges();
+  }
+
+  generateAiSummary(): void {
+    if (!this.selectedApplication?.id || this.isTriggeringSummary) return;
+
+    const appId = this.selectedApplication.id;
+    this.isTriggeringSummary = true;
+    this.summaryError = '';
+    this.clearSummaryPolling();
+
+    this.summaryDocuments.forEach((doc) => {
+      doc.aiSummary = 'GENERATING';
+    });
+    this.cdr.detectChanges();
+
+    this.workflowService.triggerSummarization(appId).subscribe({
+      next: () => {
+        this.isTriggeringSummary = false;
+        this.startSummaryPolling(appId);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Failed to trigger AI summarization:', err);
+        this.isTriggeringSummary = false;
+        this.summaryError = err?.error?.message || 'Gagal mencetuskan penjanaan ringkasan AI.';
+        this.summaryDocuments.forEach((doc) => {
+          if (doc.aiSummary === 'GENERATING') {
+            doc.aiSummary = 'Summary temporarily unavailable';
+          }
+        });
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  private startSummaryPolling(applicationId: number): void {
+    this.clearSummaryPolling();
+    this.summaryPollAttempts = 0;
+    this.scheduleNextSummaryPoll(applicationId);
+  }
+
+  private scheduleNextSummaryPoll(applicationId: number): void {
+    if (this.summaryPollAttempts >= this.maxSummaryPollAttempts) {
+      return;
+    }
+    this.summaryPollTimer = setTimeout(() => {
+      this.summaryPollAttempts++;
+      this.refreshSelectedApplicationSummary(applicationId);
+    }, 3000);
+  }
+
+  private refreshSelectedApplicationSummary(applicationId: number): void {
+    if (!this.selectedApplication || this.selectedApplication.id !== applicationId) {
+      this.clearSummaryPolling();
+      return;
+    }
+
+    this.workflowService.getApplicationById(applicationId).subscribe({
+      next: (freshApp) => {
+        if (!this.selectedApplication || this.selectedApplication.id !== applicationId) {
+          return;
+        }
+        if (freshApp && Array.isArray(freshApp.attachments)) {
+          this.selectedApplication = {
+            ...this.selectedApplication,
+            attachments: freshApp.attachments
+          };
+          this.syncApplicationAttachments(this.pendingApplications, applicationId, freshApp.attachments);
+          this.syncApplicationAttachments(this.historyApplications, applicationId, freshApp.attachments);
+        }
+
+        const stillGenerating = this.summaryDocuments.some((doc) => doc.aiSummary === 'GENERATING');
+        if (stillGenerating) {
+          this.scheduleNextSummaryPoll(applicationId);
+        } else {
+          this.clearSummaryPolling();
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.warn('Failed to refresh AI summary state:', err);
+        this.clearSummaryPolling();
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  private syncApplicationAttachments(list: Application[], appId: number, attachments: DocumentAttachment[]): void {
+    const target = list.find((a) => a.id === appId);
+    if (target) {
+      target.attachments = attachments;
+    }
+  }
+
+  private clearSummaryPolling(): void {
+    if (this.summaryPollTimer) {
+      clearTimeout(this.summaryPollTimer);
+      this.summaryPollTimer = null;
+    }
   }
 
   viewDocument(doc: DocumentAttachment): void {

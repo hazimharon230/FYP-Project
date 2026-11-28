@@ -73,7 +73,7 @@ class DataInitializerTest {
                 .findFirst()
                 .orElseThrow();
         assertEquals("Prof. Dr. Ahmad Martadha Mohamed", vc.getFullName());
-        assertEquals("encoded_vc123", vc.getPassword());
+        assertEquals("encoded_vc1234", vc.getPassword());
         assertEquals("UUM00001", vc.getStaffId());
         assertEquals("Pejabat Naib Canselor", vc.getDepartment());
         assertEquals(LocalDate.of(1968, 11, 5), vc.getDateOfBirth());

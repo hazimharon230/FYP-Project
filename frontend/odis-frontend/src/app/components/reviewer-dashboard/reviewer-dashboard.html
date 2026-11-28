@@ -16,13 +16,10 @@
     </div>
 
     <div class="header-actions">
-      <button
-        type="button"
-        class="btn-refresh"
-        id="btn-refresh-reviewer"
-        (click)="loadAllQueues()"
+      <button type="button" class="btn-refresh" id="btn-refresh-reviewer" (click)="loadAllQueues()"
         [disabled]="loadingPending || loadingHistory">
-        <svg [class.rotating]="loadingPending || loadingHistory" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg [class.rotating]="loadingPending || loadingHistory" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
           <polyline points="23 4 23 10 17 10" />
           <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
         </svg>
@@ -51,12 +48,7 @@
 
   <!-- Navigation Tabs -->
   <div class="tabs-bar" role="tablist">
-    <button
-      type="button"
-      role="tab"
-      class="tab-btn"
-      id="tab-pending"
-      [class.active]="activeTab === 'pending'"
+    <button type="button" role="tab" class="tab-btn" id="tab-pending" [class.active]="activeTab === 'pending'"
       (click)="switchTab('pending')">
       <span>Permohonan Menunggu Semakan</span>
       <span class="tab-count" [class.has-items]="pendingApplications.length > 0">
@@ -64,12 +56,7 @@
       </span>
     </button>
 
-    <button
-      type="button"
-      role="tab"
-      class="tab-btn"
-      id="tab-history"
-      [class.active]="activeTab === 'history'"
+    <button type="button" role="tab" class="tab-btn" id="tab-history" [class.active]="activeTab === 'history'"
       (click)="switchTab('history')">
       <span>Rekod Permohonan Telah Diluluskan / Disemak</span>
       <span class="tab-count">
@@ -125,10 +112,7 @@
             <td>{{ app.externalWorkLocation || '-' }}</td>
             <td class="amount-cell">RM {{ (app.remunerationAmount || 0) | number:'1.2-2' }}</td>
             <td class="text-right">
-              <button
-                type="button"
-                class="btn btn-primary btn-sm"
-                [id]="'btn-inspect-' + app.id"
+              <button type="button" class="btn btn-primary btn-sm" [id]="'btn-inspect-' + app.id"
                 (click)="openInspection(app, true)">
                 Semak &amp; Buat Keputusan
               </button>
@@ -144,7 +128,8 @@
     <div class="card-header">
       <div>
         <h2 class="card-title">Rekod Permohonan Telah Diluluskan / Disemak</h2>
-        <p class="card-subtitle">Senarai permohonan yang telah melepasi peringkat semakan anda atau mendapat keputusan akhir.</p>
+        <p class="card-subtitle">Senarai permohonan yang telah melepasi peringkat semakan anda atau mendapat keputusan
+          akhir.</p>
       </div>
     </div>
 
@@ -192,10 +177,7 @@
               </span>
             </td>
             <td class="text-right">
-              <button
-                type="button"
-                class="btn btn-outline btn-sm"
-                [id]="'btn-view-history-' + app.id"
+              <button type="button" class="btn btn-outline btn-sm" [id]="'btn-view-history-' + app.id"
                 (click)="openInspection(app, false)">
                 Lihat Rekod
               </button>
@@ -220,7 +202,8 @@
           </div>
           <h2 class="modal-title">{{ selectedApplication.projectTitle || 'Semakan Permohonan Pekerjaan Luar' }}</h2>
         </div>
-        <button type="button" class="btn-close-modal" id="btn-close-modal" (click)="closeInspection()" aria-label="Tutup">
+        <button type="button" class="btn-close-modal" id="btn-close-modal" (click)="closeInspection()"
+          aria-label="Tutup">
           &times;
         </button>
       </div>
@@ -279,7 +262,8 @@
           <!-- Academic Qualification Documents -->
           <div class="docs-subsection">
             <h4>Dokumen Kelayakan Akademik ({{ academicDocuments.length }})</h4>
-            <p *ngIf="academicDocuments.length === 0" class="no-docs-text">Tiada dokumen kelayakan akademik dilampirkan.</p>
+            <p *ngIf="academicDocuments.length === 0" class="no-docs-text">Tiada dokumen kelayakan akademik dilampirkan.
+            </p>
             <div class="docs-list" *ngIf="academicDocuments.length > 0">
               <div *ngFor="let doc of academicDocuments" class="doc-item" [id]="'modal-academic-doc-' + doc.id">
                 <div class="doc-details">
@@ -303,7 +287,8 @@
           <div class="info-grid">
             <div class="info-item">
               <span class="info-label">Jenis Pekerjaan Luar</span>
-              <span class="info-value">{{ formatJobType(selectedApplication.jobType, selectedApplication.otherJobTypeDescription) }}</span>
+              <span class="info-value">{{ formatJobType(selectedApplication.jobType,
+                selectedApplication.otherJobTypeDescription) }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Tajuk Projek / Tugas Luar</span>
@@ -323,7 +308,8 @@
             </div>
             <div class="info-item">
               <span class="info-label">Jumlah Imbuhan / Elaun</span>
-              <span class="info-value amount-highlight">RM {{ (selectedApplication.remunerationAmount || 0) | number:'1.2-2' }}</span>
+              <span class="info-value amount-highlight">RM {{ (selectedApplication.remunerationAmount || 0) |
+                number:'1.2-2' }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Tempoh Pelaksanaan</span>
@@ -335,7 +321,8 @@
             <div class="info-item">
               <span class="info-label">Ketidakhadiran Bertugas</span>
               <span class="info-value">
-                {{ selectedApplication.involvesAbsence ? 'Ya (' + (selectedApplication.absenceDays || 0) + ' hari)' : 'Tidak Melibatkan' }}
+                {{ selectedApplication.involvesAbsence ? 'Ya (' + (selectedApplication.absenceDays || 0) + ' hari)' :
+                'Tidak Melibatkan' }}
               </span>
             </div>
             <div class="info-item full-span">
@@ -362,6 +349,65 @@
                   Papar
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI DOCUMENT SUMMARY SECTION -->
+        <div class="detail-section ai-summary-section" id="modal-ai-summary-section">
+          <div class="section-heading ai-summary-header">
+            <div class="ai-title-group">
+              <span class="sec-tag ai-sparkle-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z" />
+                </svg>
+                <span>AI SUMMARY</span>
+              </span>
+              <h3>Ringkasan Dokumen Sokongan (AI Document Summary)</h3>
+            </div>
+            <button type="button" class="btn btn-ai-generate btn-sm" id="btn-generate-ai-summary"
+              (click)="generateAiSummary()" [disabled]="isTriggeringSummary || summaryDocuments.length === 0">
+              {{ isTriggeringSummary ? 'Menjana...' : 'Jana / Kemas Kini Ringkasan AI' }}
+            </button>
+          </div>
+
+          <div *ngIf="summaryError" class="alert alert-danger" id="ai-summary-error-alert">
+            <span>{{ summaryError }}</span>
+          </div>
+
+          <div *ngIf="summaryDocuments.length === 0" class="no-logs-box" id="ai-summary-no-docs">
+            Tiada dokumen sokongan dilampirkan untuk diringkaskan oleh AI.
+          </div>
+
+          <div *ngIf="summaryDocuments.length > 0" class="ai-summary-list">
+            <div *ngFor="let doc of summaryDocuments" class="ai-summary-card" [id]="'ai-summary-card-' + doc.id">
+              <div class="ai-doc-header">
+                <span class="ai-doc-name">{{ doc.fileName }}</span>
+                <button type="button" class="btn-doc-papar" (click)="viewDocument(doc)">
+                  Papar
+                </button>
+              </div>
+
+              <!-- Generating State -->
+              <div *ngIf="doc.aiSummary === 'GENERATING'" class="ai-generating-state" [id]="'ai-generating-' + doc.id">
+                <div class="spinner-small-navy"></div>
+                <span>Generating Summary...</span>
+              </div>
+
+              <!-- Unavailable / Error Warning State -->
+              <div *ngIf="isSummaryUnavailable(doc)" class="ai-warning-state" [id]="'ai-unavailable-' + doc.id">
+                <span class="ai-warning-badge">Amaran</span>
+                <span>Summary temporarily unavailable</span>
+              </div>
+
+              <!-- Formatted AI Summary Content -->
+              <div *ngIf="doc.aiSummary && doc.aiSummary !== 'GENERATING' && !isSummaryUnavailable(doc)"
+                class="ai-summary-text" [id]="'ai-summary-text-' + doc.id">{{ doc.aiSummary }}</div>
+
+              <!-- Not Yet Generated State -->
+              <p *ngIf="!doc.aiSummary" class="ai-empty-state" [id]="'ai-empty-' + doc.id">
+                Ringkasan AI belum dijana.
+              </p>
             </div>
           </div>
         </div>
@@ -409,14 +455,16 @@
           </div>
 
           <div *ngIf="!loadingLogs && workflowLogs.length > 0" class="audit-timeline">
-            <div *ngFor="let log of workflowLogs" class="audit-item" [ngClass]="log.action === 'REJECT' ? 'audit-reject' : 'audit-approve'">
+            <div *ngFor="let log of workflowLogs" class="audit-item"
+              [ngClass]="log.action === 'REJECT' ? 'audit-reject' : 'audit-approve'">
               <div class="audit-header">
                 <div class="audit-reviewer">
                   <strong>{{ log.reviewerName }}</strong>
                   <span class="audit-role">{{ formatReviewerRole(log.reviewerRole) }}</span>
                 </div>
                 <div class="audit-meta">
-                  <span class="audit-action-badge" [ngClass]="log.action === 'REJECT' ? 'action-reject' : 'action-approve'">
+                  <span class="audit-action-badge"
+                    [ngClass]="log.action === 'REJECT' ? 'action-reject' : 'action-approve'">
                     {{ log.action === 'APPROVE' ? 'DISOKONG / DILULUSKAN' : 'DITOLAK' }}
                   </span>
                   <span class="audit-date">{{ formatDateTime(log.decidedAt) }}</span>
@@ -434,11 +482,7 @@
           <h3 class="decision-title">Keputusan Pegawai Penyemak</h3>
           <div class="form-group">
             <label for="reviewer-remarks" class="form-label">Ulasan / Catatan Pegawai Penyemak</label>
-            <textarea
-              id="reviewer-remarks"
-              [(ngModel)]="decisionRemarks"
-              rows="3"
-              class="form-control"
+            <textarea id="reviewer-remarks" [(ngModel)]="decisionRemarks" rows="3" class="form-control"
               placeholder="Masukkan ulasan, syarat kelulusan, atau sebab penolakan permohonan ini..."></textarea>
           </div>
 
@@ -447,20 +491,12 @@
           </div>
 
           <div class="decision-actions">
-            <button
-              type="button"
-              class="btn btn-danger"
-              id="btn-reject-application"
-              (click)="submitDecision('REJECT')"
+            <button type="button" class="btn btn-danger" id="btn-reject-application" (click)="submitDecision('REJECT')"
               [disabled]="isSubmittingDecision">
               {{ isSubmittingDecision ? 'Memproses...' : 'Tolak Permohonan (Reject)' }}
             </button>
-            <button
-              type="button"
-              class="btn btn-approve"
-              id="btn-approve-application"
-              (click)="submitDecision('APPROVE')"
-              [disabled]="isSubmittingDecision">
+            <button type="button" class="btn btn-approve" id="btn-approve-application"
+              (click)="submitDecision('APPROVE')" [disabled]="isSubmittingDecision">
               {{ isSubmittingDecision ? 'Memproses...' : 'Luluskan Permohonan (Approve)' }}
             </button>
           </div>

@@ -70,7 +70,9 @@ describe('ReviewerDashboardComponent', () => {
       getPending: vi.fn().mockReturnValue(of([mockPendingApp])),
       getHistory: vi.fn().mockReturnValue(of([mockHistoryApp])),
       getLogs: vi.fn().mockReturnValue(of(mockLogs)),
-      submitDecision: vi.fn().mockReturnValue(of({ ...mockPendingApp, status: 'PENDING_INTEGRITY_UNIT' }))
+      submitDecision: vi.fn().mockReturnValue(of({ ...mockPendingApp, status: 'PENDING_INTEGRITY_UNIT' })),
+      triggerSummarization: vi.fn().mockReturnValue(of({ message: 'triggered', applicationId: 3 })),
+      getApplicationById: vi.fn().mockReturnValue(of(mockPendingApp))
     };
 
     documentServiceSpy = {
@@ -176,5 +178,36 @@ describe('ReviewerDashboardComponent', () => {
     expect(component.activeTab).toBe('history');
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('#history-applications-table')?.textContent).toContain('#ODIS-APP-2');
+  });
+
+  it('should render all AI Document Summary states and trigger on-demand summarization', () => {
+    const appWithSummaryStates: Application = {
+      ...mockPendingApp,
+      attachments: [
+        { id: 101, fileName: 'generating.pdf', documentCategory: 'SUPPORTING_DOCUMENT', aiSummary: 'GENERATING' },
+        { id: 102, fileName: 'ready.pdf', documentCategory: 'SUPPORTING_DOCUMENT', aiSummary: '- Organization: TM\n- Remuneration: RM5000' },
+        { id: 103, fileName: 'failed.pdf', documentCategory: 'SUPPORTING_DOCUMENT', aiSummary: 'Summary temporarily unavailable' },
+        { id: 104, fileName: 'unprocessed.pdf', documentCategory: 'SUPPORTING_DOCUMENT', aiSummary: undefined }
+      ]
+    };
+
+    component.openInspection(appWithSummaryStates, true);
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const aiSectionText = compiled.querySelector('#modal-ai-summary-section')?.textContent || '';
+
+    expect(aiSectionText).toContain('Ringkasan Dokumen Sokongan (AI Document Summary)');
+    expect(aiSectionText).toContain('Generating Summary...');
+    expect(aiSectionText).toContain('- Organization: TM');
+    expect(aiSectionText).toContain('Summary temporarily unavailable');
+    expect(aiSectionText).toContain('Ringkasan AI belum dijana.');
+
+    // Trigger manual regeneration
+    component.generateAiSummary();
+    fixture.detectChanges();
+
+    expect(workflowServiceSpy.triggerSummarization).toHaveBeenCalledWith(3);
+    expect(appWithSummaryStates.attachments?.every((d) => d.aiSummary === 'GENERATING')).toBe(true);
   });
 });

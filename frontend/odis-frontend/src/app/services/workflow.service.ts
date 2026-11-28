@@ -17,7 +17,7 @@ export class WorkflowService {
   constructor(
     private http: HttpClient,
     private authService: AuthService
-  ) {}
+  ) { }
 
   private buildHeaders(): HttpHeaders {
     let headers = new HttpHeaders({
@@ -66,6 +66,20 @@ export class WorkflowService {
 
   submitDecision(payload: WorkflowDecisionPayload): Observable<Application> {
     return this.http.post<Application>(`${this.baseUrl}/decision`, payload, {
+      headers: this.buildHeaders(),
+      withCredentials: true
+    });
+  }
+
+  triggerSummarization(applicationId: number): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/summarize/${applicationId}`, {}, {
+      headers: this.buildHeaders(),
+      withCredentials: true
+    });
+  }
+
+  getApplicationById(applicationId: number): Observable<Application> {
+    return this.http.get<Application>(`http://localhost:8080/api/applications/${applicationId}`, {
       headers: this.buildHeaders(),
       withCredentials: true
     });
